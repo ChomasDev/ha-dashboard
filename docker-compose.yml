@@ -1,0 +1,20 @@
+version: "3.9"
+
+services:
+  ha-dashboard:
+    build: .
+    container_name: ha-dashboard
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      # Home Assistant REST API URL (e.g. http://homeassistant.local:8123)
+      HA_URL: ${HA_URL}
+      # Long-Lived Access Token from HA → Profile → Long-Lived Access Tokens
+      HA_TOKEN: ${HA_TOKEN}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
